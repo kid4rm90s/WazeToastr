@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         WazeToastr
 // @namespace    https://greasyfork.org/en/users/1087400-kid4rm90s
-// @version      2026.12.21.02
+// @version      2026.12.21.0३
 // @description  A self-contained, async toastr notification library for WME scripts (WMESDK compatible)
 // @author       JustinS83/MapOMatic/kid4rm90s
 // @include      /^https:\/\/(www|beta)\.waze\.com\/(?!user\/)(.{2,6}\/)?editor.*$/
