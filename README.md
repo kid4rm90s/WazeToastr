@@ -12,6 +12,28 @@ Include WazeToastr in your userscript by adding the main script:
 
 ```
 
+WazeToastr is **self-contained** (no external CDN calls for `toastr.min.js`, `toastr.min.css`, or jQuery UI) and **multi-script safe**: if multiple scripts `@require` it, only the first instance initializes.
+
+### Multi-Script Safety & Sandbox Sharing
+
+- `WazeToastr.Repo`: Set immediately to `'self-contained'` (synchronously) to prevent duplicate initialization.
+- `WazeToastr.Ready`: `false` during initialization, then `true` once alerts, UI, and embedded `toastr` are ready.
+- `WazeToastr.SDK`: Async WME SDK instance (`getWmeSdk({ mode: 'async', ... })`), so calls on `WazeToastr.SDK` return Promises and must be awaited. Consuming scripts should normally call `getWmeSdk()` with their own `scriptId` and `scriptName`.
+- **Sandbox-aware:** Exposed on both `window.WazeToastr` and `unsafeWindow.WazeToastr`. If your script uses any `@grant` other than `none`, include `// @grant unsafeWindow` so it shares the single instance across Tampermonkey sandboxes.
+
+### Waiting for WazeToastr
+
+```javascript
+function waitForWazeToastr() {
+    if (WazeToastr?.Ready) {
+        WazeToastr.Alerts.success("MyScript", "WazeToastr is ready!");
+    } else {
+        setTimeout(waitForWazeToastr, 100);
+    }
+}
+waitForWazeToastr();
+```
+
 
 ## Alert Types
 
@@ -246,6 +268,8 @@ WazeToastr.Alerts.confirm(
 
 WazeToastr includes built-in support for monitoring script updates from Greasy Fork or custom URLs.
 
+> **Native WME Bell:** Both `ScriptUpdateMonitor` (update available) and `WazeToastr.Interface.ShowScriptUpdate` (script updated) automatically display entries inside WME's native bell alongside the existing toast and update modal. Regular alerts (`success`, `info`, `warning`, `error`, `prompt`, `confirm`) do not post to the bell. Deleting an "update available" item from the bell dismisses that version until a newer version is released.
+
 ### ScriptUpdateMonitor Class
 
 Automatically checks for new versions of your script and displays alerts when updates are available.
@@ -412,8 +436,12 @@ initUpdates();
 
 ## Features
 
+- **Self-Contained**: Bundles `toastr.min.js`, `toastr.min.css` (with inline base64 icons), and native pointer-event dragging with zero external CDN requests
+- **Multi-Script Safe**: Prevents duplicate initialization across multiple scripts and shares the instance across `window` and `unsafeWindow`
+- **Async Initialization & WMESDK Compatible**: Waits for `SDK_INITIALIZED`, uses `getWmeSdk({ mode: 'async', ... })`, uses native `JSON.parse`, and sets `WazeToastr.Ready = true` when ready
+- **Native WME Bell for Script Updates**: Displays script-update-available (`ScriptUpdateMonitor`) and script-updated (`Interface.ShowScriptUpdate`) notices in WME's native bell (alongside the existing toast and update modal), using DOM-only injection (no `fetch`/`XHR` or React Fiber patching), sanitized release notes, 15-day/25-item persistence in `localStorage` (`WTBellUpdates`), dismissed-version tracking, and coexistence handling if `WME-Alert-System` is also installed
 - **Alert History**: All alerts (except debug) are saved to an alert history panel that can be accessed via the icon in the editor
-- **Draggable History Panel**: The alert history panel can be dragged to a preferred location
+- **Draggable History Panel**: The alert history panel can be dragged with native pointer events (no jQuery UI required)
 - **Auto-save Position**: The position of the alert history panel is saved and restored
 - **Progress Bar**: Visual indication of time remaining before auto-close
 - **Close Button**: Manual close option for all alerts
@@ -433,7 +461,7 @@ initUpdates();
 
 ## Version
 
-Current version: 2025.12.27.00
+Current version: 2026.12.21.01
 
 ## License
 
